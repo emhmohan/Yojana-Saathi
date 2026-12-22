@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, session } from "./api";
 import { setUiLanguage, t } from "./i18n";
-import { History, Landing, RecoveryCode, SchemeDetail, Settings } from "./more";
+import { Apply, History, Landing, RecoveryCode, SchemeDetail, Settings } from "./more";
 import { Admin, Assistant, Auth, Documents, Eligibility, ProfilePage, Search } from "./pages";
 import "./styles.css";
 
@@ -35,7 +35,7 @@ function App() {
   }
 
   const tabs = user.role === "admin" ? { ...TABS, admin: "Manage schemes" } : TABS;
-  const page = tabs[route[0]] || route[0] === "scheme" ? route[0] : "assistant";
+  const page = tabs[route[0]] || route[0] === "scheme" || route[0] === "apply" ? route[0] : "assistant";
   const onSaved = (profile) => setUser((u) => ({ ...u, profile }));
   const logout = () => { session.token = null; setUser(null); setRecovery(""); go(""); };
 
@@ -65,6 +65,7 @@ function App() {
         {recovery && <RecoveryCode code={recovery} />}
         {page === "schemes" && <Eligibility language={language} goProfile={() => go("profile")} />}
         {page === "scheme" && <SchemeDetail key={route[1]} slug={route[1]} language={language} />}
+        {page === "apply" && <Apply key={route[1]} slug={route[1]} language={language} />}
         {page === "profile" && <ProfilePage user={user} onSaved={onSaved} goResults={() => go("schemes")} />}
         {page === "documents" && <Documents user={user} onSaved={onSaved} />}
         {page === "search" && <Search language={language} />}

@@ -77,6 +77,78 @@ export function SchemeDetail({ slug, language }) {
   );
 }
 
+export function Apply({ slug, language }) {
+  const [pack, setPack] = useState(null);
+  const [letter, setLetter] = useState("");
+  const [copied, setCopied] = useState("");
+  const [busy, error, run] = useAction();
+
+  const load = () => run(async () => {
+    const data = await api(`/schemes/${slug}/prepare`, { method: "POST", body: { language } });
+    setPack(data);
+    setLetter(data.letter);
+  });
+  useEffect(() => { load(); }, [slug, language]);
+
+  const copy = (key, text) => navigator.clipboard.writeText(text).then(() => setCopied(key));
+
+  if (error) return <p className="error" role="alert">{error} <button onClick={load}>Try again</button></p>;
+  if (!pack) return <p className="muted">Preparing your application…</p>;
+  const missing = pack.documents.filter((d) => d.status === "missing" || d.status === "expired");
+
+  return (
+    <>
+      <button className="link no-print" onClick={() => history.back()}>Back</button>
+      <PageHead title={pack.name}>Use this to fill the form on the official portal. You submit it yourself.</PageHead>
+      {pack.problems.length > 0 && <p className="hint error">You do not currently meet: {pack.problems.join(", ")}. Check before applying.</p>}
+      {pack.to_confirm.length > 0 && <p className="hint">Still to confirm: {pack.to_confirm.join(", ")}. <a href="#/profile">Add your details</a></p>}
+
+      <section className="panel">
+        <h2>Your details for the form</h2>
+        <ul className="papers">
+          {pack.details.map((d) => (
+            <li key={d.label}>
+              <div><small>{d.label}</small><br />{d.value || <a href="#/profile">Not filled</a>}</div>
+              {d.value && <button className="no-print" onClick={() => copy(d.label, d.value)}>{copied === d.label ? "Copied" : "Copy"}</button>}
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="panel">
+        <h2>Files to upload ({missing.length} still needed)</h2>
+        <ol>
+          {pack.documents.map((d) => (
+            <li key={d.id}>
+              <b>{d.label}</b> {d.status === "available" ? <span className="tag available">Ready</span> : d.status === "unverified" ? <span className="tag unverified">Confirm it</span> : <span className="tag expired">{d.status === "expired" ? "Expired" : "Missing"}</span>}
+              <p>{d.why}<br />Get it from: {d.where}<br />Check: {d.check}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="hint">Scan each paper flat and well lit. The portal states the file type and size it accepts.</p>
+        <a className="no-print" href="#/documents">Upload and check your documents</a>
+      </section>
+
+      <section className="panel">
+        <h2>Application letter</h2>
+        <p>{pack.ai_letter ? "Drafted by AI from your details." : "A basic template, because the AI was busy."} Edit it, and fill anything in [brackets].</p>
+        <textarea rows={14} value={letter} onChange={(e) => setLetter(e.target.value)} />
+        <div className="no-print">
+          <button className="primary" onClick={() => copy("letter", letter)}>{copied === "letter" ? "Copied" : "Copy letter"}</button>
+          <button disabled={busy} onClick={load}>{busy ? "Writing…" : "Write again"}</button>
+        </div>
+      </section>
+
+      <section className="panel">
+        <h2>Steps</h2>
+        <ol>{pack.steps.map((s) => <li key={s}>{s}</li>)}</ol>
+        <p><a href={pack.source_url} target="_blank" rel="noreferrer">Open the official portal</a></p>
+      </section>
+      <button className="no-print" onClick={() => print()}>Print or save as PDF</button>
+    </>
+  );
+}
+
 const when = (iso) => new Date(iso).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
 
 export function History() {

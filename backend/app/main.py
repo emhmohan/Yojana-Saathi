@@ -18,7 +18,7 @@ from .auth import admin_user, current_user, hash_password, make_token, verify_pa
 from .db import get_db
 from .models import ChatIn, ConfirmIn, DraftIn, LanguageIn, Login, Profile, Register, Scheme, TextIn
 from .security import audit, looks_like_document, now_iso, rate_limit
-from .services import agent, assistant, eligibility, extract, gemini, ocr, rag
+from .services import agent, application, assistant, eligibility, extract, gemini, ocr, rag
 
 log = logging.getLogger("scheme-app")
 ACTIVE = {"active": {"$ne": False}}
@@ -201,6 +201,16 @@ def explain(slug: str, body: LanguageIn, user=Depends(current_user)):
         raise HTTPException(404, "Scheme not found")
     result = eligibility.evaluate_scheme(scheme, user.get("profile", {}), uploaded_types(user))
     return ai_text(assistant.explain_scheme(scheme, result, body.language))
+
+
+@app.post("/api/schemes/{slug}/prepare", dependencies=[Depends(rate_limit(15))])
+def prepare_application(slug: str, body: LanguageIn, user=Depends(current_user)):
+    scheme = get_db().schemes.find_one({"slug": slug, **ACTIVE})
+    if not scheme:
+        raise HTTPException(404, "Scheme not found")
+    profile = user.get("profile", {})
+    result = eligibility.evaluate_scheme(scheme, profile, uploaded_types(user))
+    return application.build(scheme, result, profile, body.language)
 
 
 @app.post("/api/advice", dependencies=[Depends(rate_limit(15))])

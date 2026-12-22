@@ -355,6 +355,7 @@ export function Scheme({ r, language, open }) {
         {r.notes && <p className="hint">{r.notes}</p>}
       </details>
       <div className="actions">
+        {r.status !== "ineligible" && <a className="button" href={`#/apply/${r.slug}`}>Prepare application</a>}
         <button onClick={explain} disabled={busy}>{busy ? "Writing…" : t("Explain in simple words")}</button>
         <a href={r.source_url} target="_blank" rel="noreferrer">{t("Official portal")}</a>
         {!open && <a href={`#/scheme/${r.slug}`}>{t("View details")}</a>}

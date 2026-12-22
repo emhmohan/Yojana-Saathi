@@ -195,3 +195,10 @@ button.danger { border-color: var(--no); color: var(--no); }
 @media (max-width: 760px) {
   .hero, .catalogue li { grid-template-columns: 1fr; }
 }
+
+a.button { background: var(--indigo); color: #fff; font-weight: 600; padding: .5rem 1rem; border-radius: 8px; text-decoration: none; }
+@media print {
+  aside, footer, .no-print { display: none !important; }
+  .shell { display: block; }
+  body { background: #fff; }
+}

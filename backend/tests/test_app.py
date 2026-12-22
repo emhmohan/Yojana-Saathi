@@ -197,3 +197,12 @@ def test_search_survives_embedding_rate_limit(client, monkeypatch):
     monkeypatch.setattr(gemini, "embed", lambda texts, task: [[1.0, 0.0]] * len(texts))
     rag.rebuild()
     assert rag.mode() == "gemini"
+
+
+def test_application_pack(client):
+    auth = login(client, "h@example.com", "test-password", register=True)
+    client.put("/api/profile", json={"full_name": "Ravi", "age": 30, "occupation": "farmer"}, headers=auth)
+    pack = client.post("/api/schemes/pm-kisan/prepare", json={}, headers=auth).json()
+    assert "Ravi" in pack["letter"] and not pack["ai_letter"]
+    assert pack["to_confirm"] and all(d["where"] and d["status"] == "missing" for d in pack["documents"])
+    assert client.post("/api/schemes/nope/prepare", json={}, headers=auth).status_code == 404
