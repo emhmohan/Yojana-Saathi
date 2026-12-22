@@ -7,6 +7,7 @@ import hashlib
 import hashlib
 import logging
 import threading
+import time
 
 import numpy as np
 from sklearn.feature_extraction.text import TfidfVectorizer
@@ -20,6 +21,9 @@ log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _index = None
 _version = None
+_built_at = 0.0
+BATCH = 20
+RETRY_SECONDS = 60  # the free Gemini tier allows 100 embeddings a minute
 
 
 def current_version():
@@ -38,9 +42,11 @@ def cached_embeddings(texts):
     db = get_db()
     keys = [hashlib.sha256(f"{config.GEMINI_EMBED_MODEL}|{t}".encode()).hexdigest() for t in texts]
     known = {d["_id"]: d["vector"] for d in db.embeddings.find({"_id": {"$in": keys}})}
-    missing = {k: t for k, t in zip(keys, texts) if k not in known}
-    if missing:
-        for key, vector in zip(missing, gemini.embed(list(missing.values()), "RETRIEVAL_DOCUMENT")):
+    missing = list({k: t for k, t in zip(keys, texts) if k not in known}.items())
+    # Saved batch by batch, so a rate limit part way through loses nothing.
+    for i in range(0, len(missing), BATCH):
+        batch = missing[i : i + BATCH]
+        for (key, _), vector in zip(batch, gemini.embed([t for _, t in batch], "RETRIEVAL_DOCUMENT")):
             known[key] = list(vector)
             db.embeddings.replace_one({"_id": key}, {"_id": key, "vector": known[key]}, upsert=True)
     return [known[k] for k in keys]
@@ -62,48 +68,55 @@ def chunks_for(scheme):
 
 
 def rebuild():
-    global _index, _version
+    """Always builds the keyword index, and the Gemini vector index when it can."""
+    global _index, _version, _built_at
     with _lock:
-        _version = current_version()
+        _version, _built_at = current_version(), time.monotonic()
         docs = [c for s in get_db().schemes.find({"active": {"$ne": False}}) for c in chunks_for(s)]
         if not docs:
             _index = None
             return 0
         texts = [c["text"] for c in docs]
+        vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
+        keywords = (vectorizer, vectorizer.fit_transform(texts))
+        vectors = None
         if gemini.available():
             try:
-                matrix = np.array(cached_embeddings(texts), dtype=float)
-                matrix /= np.linalg.norm(matrix, axis=1, keepdims=True)
-                _index = ("gemini", docs, matrix, None)
-                return len(docs)
+                vectors = np.array(cached_embeddings(texts), dtype=float)
+                vectors /= np.linalg.norm(vectors, axis=1, keepdims=True)
             except Exception:
-                log.exception("Embedding failed, falling back to TF-IDF")
-        vectorizer = TfidfVectorizer(stop_words="english", ngram_range=(1, 2), sublinear_tf=True)
-        _index = ("tfidf", docs, vectorizer.fit_transform(texts), vectorizer)
+                log.exception("Embedding failed, using keyword search until the next retry")
+        _index = (docs, vectors, keywords)
         return len(docs)
 
 
 def mode():
-    return _index[0] if _index else None
+    if _index is None:
+        return None
+    return "tfidf" if _index[1] is None else "gemini"
+
+
+def _stale():
+    if _index is None or _version != current_version():
+        return True
+    return mode() == "tfidf" and gemini.available() and time.monotonic() - _built_at > RETRY_SECONDS
 
 
 def retrieve(query, k=6):
-    if _index is None or _version != current_version():
+    if _stale():
         rebuild()
     if _index is None:
         return []
-    kind, docs, matrix, vectorizer = _index
-    if kind == "gemini":
+    docs, vectors, (vectorizer, matrix) = _index
+    scores = None
+    if vectors is not None:
         try:
             q = np.array(gemini.embed([query], "RETRIEVAL_QUERY")[0], dtype=float)
+            scores, threshold = vectors @ (q / np.linalg.norm(q)), 0.5
         except Exception:
-            log.exception("Query embedding failed")
-            return []
-        scores = matrix @ (q / np.linalg.norm(q))
-        threshold = 0.5
-    else:
-        scores = (matrix @ vectorizer.transform([query]).T).toarray().ravel()
-        threshold = 0.03
+            log.exception("Query embedding failed, using keyword search")
+    if scores is None:
+        scores, threshold = (matrix @ vectorizer.transform([query]).T).toarray().ravel(), 0.03
     top = np.argsort(scores)[::-1][:k]
     return [{**docs[i], "score": float(scores[i])} for i in top if scores[i] >= threshold]
 

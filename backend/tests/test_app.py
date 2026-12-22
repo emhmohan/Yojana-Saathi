@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app import config, db
 from app.main import app
-from app.services import agent, eligibility, extract, gemini
+from app.services import agent, eligibility, extract, gemini, rag
 
 
 @pytest.fixture
@@ -178,3 +178,22 @@ def test_archive_audit_and_rate_limit(client):
     assert client.get("/api/admin/stats", headers=admin).json()["archived"] == 1
     codes = [client.post("/api/auth/login", json={"email": "x@example.com", "password": "nope-nope"}).status_code for _ in range(12)]
     assert codes[-1] == 429
+
+
+def test_search_survives_embedding_rate_limit(client, monkeypatch):
+    calls = []
+
+    def limited(texts, task):
+        calls.append(len(texts))
+        if len(calls) > 2:
+            raise RuntimeError("429")
+        return [[1.0, 0.0]] * len(texts)
+
+    monkeypatch.setattr(config, "GEMINI_API_KEY", "test")
+    monkeypatch.setattr(gemini, "embed", limited)
+    rag.rebuild()
+    assert rag.mode() == "tfidf" and rag.retrieve("scholarship for scheduled caste students")
+    assert db.get_db().embeddings.count_documents({}) == 2 * rag.BATCH  # progress was kept
+    monkeypatch.setattr(gemini, "embed", lambda texts, task: [[1.0, 0.0]] * len(texts))
+    rag.rebuild()
+    assert rag.mode() == "gemini"
