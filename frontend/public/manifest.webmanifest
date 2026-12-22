@@ -1,6 +1,6 @@
 {
-  "name": "Yojana Saathi",
-  "short_name": "Yojana Saathi",
+  "name": "SchemeSense",
+  "short_name": "SchemeSense",
   "description": "Find government schemes you qualify for.",
   "start_url": "/",
   "display": "standalone",

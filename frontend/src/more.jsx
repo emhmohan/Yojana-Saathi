@@ -11,7 +11,7 @@ export function Landing({ onStart }) {
     <div className="landing">
       <header className="pitch">
         <div className="topline">
-          <div className="brand">Yojana Saathi</div>
+          <div className="brand">SchemeSense</div>
           <button className="accent" onClick={() => onStart("login")}>Log in</button>
         </div>
         <div className="hero">

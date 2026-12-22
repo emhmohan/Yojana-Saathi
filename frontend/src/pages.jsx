@@ -103,7 +103,7 @@ export function Auth({ start, onLogin }) {
   return (
     <div className="auth">
       <section className="pitch">
-        <a className="brand" href="#/">Yojana Saathi</a>
+        <a className="brand" href="#/">SchemeSense</a>
         <h1>Which government schemes are yours to claim?</h1>
         <p>Tell us about yourself or upload a certificate. See what you qualify for, the reason, and the papers you still need.</p>
       </section>

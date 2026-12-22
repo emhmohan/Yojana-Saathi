@@ -1,4 +1,4 @@
-# AI-Powered Government Scheme Eligibility and Application Intelligence System
+# SchemeSense: AI-Powered Government Scheme Eligibility and Application Intelligence System
 
 ## Run
 

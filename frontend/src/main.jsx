@@ -45,7 +45,7 @@ function App() {
   return (
     <div className="shell" lang={language === "Tamil" ? "ta" : "en"}>
       <aside>
-        <div className="brand"><i>YS</i>Yojana Saathi</div>
+        <div className="brand"><i>S</i>SchemeSense</div>
         <nav>
           {Object.entries(tabs).map(([key, label]) => (
             <a key={key} href={`#/${key}`} aria-current={page === key ? "page" : undefined}><Icon name={key} />{t(label)}</a>
