@@ -58,6 +58,42 @@ def _missing_fields(rule, profile):
     return [rule["field"]] if profile.get(rule["field"]) is None else []
 
 
+FIELD_NAMES = {
+    "age": "your age", "gender": "your gender", "state": "your state", "category": "your category",
+    "annual_income": "your family income", "occupation": "your occupation", "education_level": "your education level",
+    "marks_percent": "your marks", "land_hectares": "your farm land area",
+}
+
+
+def what_can_change(rules, profile, documents):
+    """Plain statements about what would move this result. Derived only from the rules."""
+    steps = []
+    for rule in rules:
+        result = evaluate_rule(rule, profile)
+        if result is None:
+            names = ", ".join(FIELD_NAMES.get(f, rule["label"].lower()) for f in dict.fromkeys(_missing_fields(rule, profile)))
+            steps.append(f"Add {names} to confirm: {rule['label']}")
+        elif result is False and not rule.get("any"):
+            field, op, value = rule["field"], rule["op"], rule["value"]
+            age = profile.get("age")
+            if field == "age" and op in ("gte", "between"):
+                start = value if op == "gte" else value[0]
+                if age < start:
+                    steps.append(f"Opens at age {start}, in {start - age} year(s)")
+                    continue
+            if field == "age":
+                steps.append(f"The age limit has passed: {rule['label']}")
+            elif field == "annual_income":
+                steps.append(f"Applies if family income changes to meet: {rule['label']}")
+            elif field == "has_bank_account" and value is True:
+                steps.append("Open a bank account (see PM Jan Dhan Yojana)")
+            else:
+                steps.append(f"Not open to you unless this changes: {rule['label']}")
+    steps += [f"Get and upload: {d['label']}" for d in documents if d["status"] in ("missing", "expired")]
+    steps += [f"Check and confirm your {d['label']}" for d in documents if d["status"] == "unverified"]
+    return steps
+
+
 def evaluate_scheme(scheme, profile, uploaded_docs=()):
     passed, failed, unknown, missing_fields = [], [], [], []
     rules = list(scheme.get("rules", []))
@@ -76,7 +112,12 @@ def evaluate_scheme(scheme, profile, uploaded_docs=()):
     status = "ineligible" if failed else "potentially_eligible" if unknown else "eligible"
     # uploaded_docs is {type: status}; a plain list of types counts as confirmed.
     have = uploaded_docs if isinstance(uploaded_docs, dict) else {d: "available" for d in uploaded_docs}
+    documents = [
+        {"id": d, "label": DOCUMENT_LABELS.get(d, d), "status": have.get(d, "missing"), "uploaded": have.get(d) in ("available", "unverified")}
+        for d in scheme.get("documents", [])
+    ]
     return {
+        "next_steps": what_can_change(rules, profile, documents),
         "slug": scheme["slug"],
         "name": scheme["name"],
         "category": scheme["category"],
@@ -90,10 +131,7 @@ def evaluate_scheme(scheme, profile, uploaded_docs=()):
         "failed": failed,
         "unknown": unknown,
         "missing_fields": sorted(set(missing_fields)),
-        "documents": [
-            {"id": d, "label": DOCUMENT_LABELS.get(d, d), "status": have.get(d, "missing"), "uploaded": have.get(d) in ("available", "unverified")}
-            for d in scheme.get("documents", [])
-        ],
+        "documents": documents,
         "steps": scheme.get("steps", []),
         "source_url": scheme["source_url"],
         "last_verified": scheme.get("last_verified"),

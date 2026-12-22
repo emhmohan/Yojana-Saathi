@@ -13,7 +13,7 @@ from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import DuplicateKeyError
 
-from . import account, config
+from . import account, config, extras
 from .auth import admin_user, current_user, hash_password, make_token, verify_password
 from .db import get_db
 from .models import ChatIn, ConfirmIn, DraftIn, LanguageIn, Login, Profile, Register, Scheme, TextIn
@@ -56,6 +56,7 @@ async def lifespan(_app):
 
 app = FastAPI(title="Government Scheme Intelligence System", lifespan=lifespan)
 app.include_router(account.router)
+app.include_router(extras.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],

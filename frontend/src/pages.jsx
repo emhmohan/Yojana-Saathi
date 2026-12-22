@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { api, session } from "./api";
 import { t } from "./i18n";
 import { AdminInsights } from "./more";
+import { AdminFeedback, FeedbackButtons } from "./extras";
+import { canListen, canSpeak, listen, speak } from "./voice";
 
 const YESNO = [["", "Not answered"], ["true", "Yes"], ["false", "No"]];
 const nice = (v) => v.charAt(0).toUpperCase() + v.slice(1).replaceAll("_", " ");
@@ -145,7 +147,7 @@ function FoundFields({ fields }) {
   return <dl className="found">{Object.entries(fields).map(([k, v]) => <div key={k}><dt>{fieldLabel(k)}</dt><dd>{show(v)}</dd></div>)}</dl>;
 }
 
-export function ProfilePage({ user, onSaved, goResults }) {
+export function ProfilePage({ user, onSaved, goResults, title = "My details", savePath = "/profile" }) {
   const [form, setForm] = useState(() => toForm(user.profile));
   const [story, setStory] = useState("");
   const [found, setFound] = useState(null);
@@ -169,14 +171,14 @@ export function ProfilePage({ user, onSaved, goResults }) {
   function submit(e) {
     e.preventDefault();
     save(async () => {
-      onSaved(await api("/profile", { method: "PUT", body: toProfile(form) }));
+      onSaved(await api(savePath, { method: "PUT", body: toProfile(form) }));
       setSaved(true);
     });
   }
 
   return (
     <>
-      <PageHead title="My details">Skip anything you are unsure of. A blank is treated as unknown, never as "no".</PageHead>
+      <PageHead title={title}>Skip anything you are unsure of. A blank is treated as unknown, never as "no".</PageHead>
 
       <section className="panel assist">
         <h2>Describe yourself in one go</h2>
@@ -219,7 +221,7 @@ export function ProfilePage({ user, onSaved, goResults }) {
             <progress max={FIELDS.length} value={answered} />
           </div>
           <button className="primary" disabled={saving}>{t("Save details")}</button>
-          {saved && <button type="button" className="accent" onClick={goResults}>{t("See my schemes")}</button>}
+          {saved && <button type="button" className="accent" hidden={!goResults} onClick={goResults}>{t("See my schemes")}</button>}
           {saveError && <p className="error" role="alert">{saveError}</p>}
         </div>
       </form>
@@ -325,8 +327,9 @@ function typed(values) {
 
 const STATUS = { eligible: "Eligible", potentially_eligible: "May be eligible", ineligible: "Not eligible" };
 
-export function Scheme({ r, language, open }) {
+export function Scheme({ r, language, open, forFamily }) {
   const [text, setText] = useState("");
+  const [kept, setKept] = useState(false);
   const [busy, error, run] = useAction();
   const missing = r.documents.filter((d) => !d.uploaded);
 
@@ -348,6 +351,12 @@ export function Scheme({ r, language, open }) {
         {r.passed.map((x) => <li key={x} className="yes">{x}</li>)}
       </ul>
       {r.missing_fields.length > 0 && r.status !== "ineligible" && <p className="hint">To confirm, add to your details: {r.missing_fields.map(fieldLabel).join(", ")}</p>}
+      {r.next_steps.length > 0 && (
+        <details>
+          <summary>{r.status === "eligible" ? "What to do next" : "What can change my result?"}</summary>
+          <ul>{r.next_steps.map((s) => <li key={s}>{s}</li>)}</ul>
+        </details>
+      )}
       <details open={open}>
         <summary>{t("Papers and steps")}{missing.length > 0 && ` (${missing.length} missing)`}</summary>
         <ul className="papers">{r.documents.map((d) => <li key={d.id} className={d.status}>{d.label}<span>{d.status === "missing" ? <a href="#/documents">{t("Missing")}</a> : t(DOC_STATUS[d.status])}</span></li>)}</ul>
@@ -355,13 +364,15 @@ export function Scheme({ r, language, open }) {
         {r.notes && <p className="hint">{r.notes}</p>}
       </details>
       <div className="actions">
-        {r.status !== "ineligible" && <a className="button" href={`#/apply/${r.slug}`}>Prepare application</a>}
-        <button onClick={explain} disabled={busy}>{busy ? "Writing…" : t("Explain in simple words")}</button>
+        {!forFamily && <button disabled={kept} onClick={() => run(async () => { await api(`/saved/${r.slug}`, { method: "PUT", body: {} }); setKept(true); })}>{kept ? "Saved" : "Save"}</button>}
+        {!forFamily && r.status !== "ineligible" && <a className="button" href={`#/apply/${r.slug}`}>Prepare application</a>}
+        {!forFamily && <button onClick={explain} disabled={busy}>{busy ? "Writing…" : t("Explain in simple words")}</button>}
         <a href={r.source_url} target="_blank" rel="noreferrer">{t("Official portal")}</a>
         {!open && <a href={`#/scheme/${r.slug}`}>{t("View details")}</a>}
         <small>{r.last_verified ? `Checked by admin on ${r.last_verified}` : "Not yet checked by admin"}</small>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
+      {text && canSpeak && <button onClick={() => speak(text, language)}>Listen</button>}
       {text && <div className="ai" lang={language === "Tamil" ? "ta" : language === "Hindi" ? "hi" : "en"}><p>{text}</p><small>Written by Gemini from the details above.</small></div>}
     </article>
   );
@@ -447,7 +458,15 @@ export function Assistant({ language, user, onSaved }) {
   const [q, setQ] = useState("");
   const [busy, error, run] = useAction();
   const end = useRef(null);
+  const [hearing, setHearing] = useState(false);
+  const [voiceError, setVoiceError] = useState("");
   useEffect(() => { if (chat.length) end.current?.scrollIntoView({ block: "nearest" }); }, [chat]);
+
+  function hear() {
+    setHearing(true);
+    setVoiceError("");
+    listen(language, setQ, (problem) => { setHearing(false); if (problem) setVoiceError(problem); });
+  }
 
   function ask(question) {
     setQ(question);
@@ -482,16 +501,21 @@ export function Assistant({ language, user, onSaved }) {
                   {m.saved ? <p className="ok">Saved to your details.</p> : <button className="accent" disabled={busy} onClick={() => keep(i, m.suggested_fields)}>Save these to my details</button>}
                 </div>
               )}
-              <button onClick={() => navigator.clipboard.writeText(m.answer)}>Copy answer</button>
+              <div className="actions">
+                <button onClick={() => navigator.clipboard.writeText(m.answer)}>Copy answer</button>
+                {canSpeak && <button onClick={() => speak(m.answer, language)}>Listen</button>}
+                <FeedbackButtons question={m.question} answer={m.answer} />
+              </div>
             </div>
           </div>
         ))}
         {busy && <p className="muted">{t("Working on it…")}</p>}
       </div>
       {chat.length === 0 && !busy && <div className="chips">{STARTERS.map((t) => <button key={t} onClick={() => ask(t)}>{t}</button>)}</div>}
-      {error && <p className="error" role="alert">{error}</p>}
+      {(error || voiceError) && <p className="error" role="alert">{error || voiceError}</p>}
       <form className="askbar" ref={end} onSubmit={(e) => { e.preventDefault(); ask(q); }}>
         <input value={q} onChange={(e) => setQ(e.target.value)} aria-label="Your message" placeholder="Type in English, Tamil or Hindi" minLength={3} maxLength={500} required />
+        {canListen && <button type="button" className={hearing ? "accent" : ""} disabled={busy || hearing} onClick={hear}>{hearing ? "Listening…" : "Speak"}</button>}
         <button className="primary" disabled={busy}>{t("Send")}</button>
       </form>
     </>
@@ -545,6 +569,7 @@ export function Admin() {
     <>
       <PageHead title="Manage schemes">Add, check and archive schemes.</PageHead>
       <AdminInsights version={version} />
+      <AdminFeedback />
       <form className="panel assist" onSubmit={draft}>
         <h2>Add a scheme with AI</h2>
         <p>Paste the text from the official page. Gemini writes the eligibility rules for you to check.</p>

@@ -206,3 +206,26 @@ def test_application_pack(client):
     assert "Ravi" in pack["letter"] and not pack["ai_letter"]
     assert pack["to_confirm"] and all(d["where"] and d["status"] == "missing" for d in pack["documents"])
     assert client.post("/api/schemes/nope/prepare", json={}, headers=auth).status_code == 404
+
+
+def test_family_saved_feedback_and_next_steps(client):
+    auth = login(client, "i@example.com", "test-password", register=True)
+    other = login(client, "j@example.com", "test-password", register=True)
+    member = client.post("/api/family", json={"name": "Amma", "relation": "mother"}, headers=auth).json()
+    url = f"/api/family/{member['id']}"
+    client.put(url + "/profile", json={"age": 16, "has_bank_account": True}, headers=auth)
+    results = by_slug(client.get(url + "/eligibility", headers=auth).json())
+    assert "Opens at age 18, in 2 year(s)" in results["pmsby"]["next_steps"]
+    assert any(s.startswith("Get and upload") for s in results["pmsby"]["next_steps"])
+    assert client.get(url + "/eligibility", headers=other).status_code == 404
+
+    assert client.put("/api/saved/pmsby", json={"remind_on": "2000-01-01"}, headers=auth).status_code == 200
+    assert client.get("/api/saved", headers=auth).json()[0]["days_left"] < 0
+    assert client.get("/api/saved", headers=other).json() == []
+
+    body = {"question": "q", "answer": "a", "helpful": False, "comment": "Aadhaar 1234 5678 9012"}
+    assert client.post("/api/feedback", json=body, headers=auth).status_code == 200
+    assert client.get("/api/admin/feedback", headers=auth).status_code == 403
+    admin = login(client, "admin@example.com", "test-admin-pass")
+    data = client.get("/api/admin/feedback", headers=admin).json()
+    assert data["not_helpful"] == 1 and "1234 5678" not in data["recent"][0]["comment"]

@@ -64,7 +64,7 @@ def delete_account(body: DeleteAccount, user=Depends(current_user)):
     if not verify_password(body.password, user["password"]):
         raise HTTPException(400, "Password is wrong")
     db = get_db()
-    for collection in (db.documents, db.eligibility_results, db.chat_history):
+    for collection in (db.documents, db.eligibility_results, db.chat_history, db.family, db.saved, db.feedback):
         collection.delete_many({"user_id": user["_id"]})
     db.users.delete_one({"_id": user["_id"]})
     return {"ok": True}

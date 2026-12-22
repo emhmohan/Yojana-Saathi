@@ -1,12 +1,13 @@
 import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { api, session } from "./api";
+import { Compare, Family, Saved } from "./extras";
 import { setUiLanguage, t } from "./i18n";
 import { Apply, History, Landing, RecoveryCode, SchemeDetail, Settings } from "./more";
 import { Admin, Assistant, Auth, Documents, Eligibility, ProfilePage, Search } from "./pages";
 import "./styles.css";
 
-const TABS = { assistant: "AI assistant", schemes: "My schemes", profile: "My details", documents: "Documents", search: "Find a scheme", history: "History", settings: "Settings" };
+const TABS = { assistant: "AI assistant", schemes: "My schemes", profile: "My details", documents: "Documents", family: "Family", saved: "Saved", compare: "Compare", search: "Find a scheme", history: "History", settings: "Settings" };
 const readRoute = () => location.hash.replace(/^#\//, "").split("/");
 const go = (path) => (location.hash = `/${path}`);
 
@@ -68,6 +69,9 @@ function App() {
         {page === "apply" && <Apply key={route[1]} slug={route[1]} language={language} />}
         {page === "profile" && <ProfilePage user={user} onSaved={onSaved} goResults={() => go("schemes")} />}
         {page === "documents" && <Documents user={user} onSaved={onSaved} />}
+        {page === "family" && <Family language={language} />}
+        {page === "saved" && <Saved />}
+        {page === "compare" && <Compare />}
         {page === "search" && <Search language={language} />}
         {page === "history" && <History />}
         {page === "settings" && <Settings user={user} onLogout={logout} />}
