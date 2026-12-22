@@ -1,0 +1,16 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+pymongo>=4.10
+bcrypt>=4.2
+PyJWT>=2.10
+python-multipart>=0.0.17
+pydantic>=2.9
+pytesseract>=0.3.13
+Pillow>=11.0
+PyMuPDF>=1.25
+numpy>=2.0
+scikit-learn>=1.5
+google-genai>=1.0
+pytest>=8.0
+httpx>=0.28
+mongomock>=4.3

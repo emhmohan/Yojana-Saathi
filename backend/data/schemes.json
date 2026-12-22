@@ -1,0 +1,966 @@
+[
+ {
+  "slug": "pm-kisan",
+  "name": "PM-KISAN Samman Nidhi",
+  "ministry": "Ministry of Agriculture and Farmers Welfare",
+  "category": "Farmers",
+  "description": "Income support for land-holding farmer families.",
+  "benefits": "Rs 6,000 per year in three instalments of Rs 2,000, paid to the bank account.",
+  "rules": [
+   {
+    "label": "You are a farmer",
+    "field": "occupation",
+    "op": "eq",
+    "value": "farmer"
+   },
+   {
+    "label": "Your family owns cultivable land",
+    "field": "land_hectares",
+    "op": "gt",
+    "value": 0
+   },
+   {
+    "label": "You are not an income tax payer",
+    "field": "is_income_tax_payer",
+    "op": "eq",
+    "value": false
+   },
+   {
+    "label": "You are not a government employee",
+    "field": "is_govt_employee",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "land_record",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Open the PM-KISAN portal and choose New Farmer Registration.",
+   "Enter Aadhaar, state and land details.",
+   "Complete e-KYC and wait for state verification."
+  ],
+  "source_url": "https://pmkisan.gov.in",
+  "notes": "Other exclusions apply, for example some pensioners and registered professionals."
+ },
+ {
+  "slug": "pm-kisan-maandhan",
+  "name": "PM Kisan Maandhan Yojana",
+  "ministry": "Ministry of Agriculture and Farmers Welfare",
+  "category": "Farmers",
+  "description": "Voluntary contributory pension for small and marginal farmers.",
+  "benefits": "Pension of Rs 3,000 per month after age 60.",
+  "rules": [
+   {
+    "label": "You are a farmer",
+    "field": "occupation",
+    "op": "eq",
+    "value": "farmer"
+   },
+   {
+    "label": "Age between 18 and 40",
+    "field": "age",
+    "op": "between",
+    "value": [
+     18,
+     40
+    ]
+   },
+   {
+    "label": "Land holding up to 2 hectares",
+    "field": "land_hectares",
+    "op": "between",
+    "value": [
+     0.01,
+     2
+    ]
+   },
+   {
+    "label": "You are not an income tax payer",
+    "field": "is_income_tax_payer",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "land_record",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Visit a Common Service Centre or the Maandhan portal.",
+   "Register with Aadhaar and bank details.",
+   "Set up auto-debit of the monthly contribution."
+  ],
+  "source_url": "https://maandhan.in",
+  "notes": "Members of NPS, ESIC or EPFO are excluded."
+ },
+ {
+  "slug": "kisan-credit-card",
+  "name": "Kisan Credit Card",
+  "ministry": "Ministry of Agriculture and Farmers Welfare",
+  "category": "Farmers",
+  "description": "Short-term credit for cultivation and allied activities.",
+  "benefits": "Crop loans at concessional interest, with extra relief for timely repayment.",
+  "rules": [
+   {
+    "label": "You are a farmer",
+    "field": "occupation",
+    "op": "eq",
+    "value": "farmer"
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "pan",
+   "land_record",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Approach a commercial, rural or cooperative bank.",
+   "Submit the KCC form with land and crop details."
+  ],
+  "source_url": "https://www.myscheme.gov.in/schemes/kcc",
+  "notes": "Loan limit depends on crop and land. Tenant farmers and sharecroppers can also qualify."
+ },
+ {
+  "slug": "post-matric-sc",
+  "name": "Post Matric Scholarship for SC Students",
+  "ministry": "Ministry of Social Justice and Empowerment",
+  "category": "Students",
+  "description": "Scholarship for Scheduled Caste students studying after class 10.",
+  "benefits": "Course fees and an academic allowance.",
+  "rules": [
+   {
+    "label": "You are a student",
+    "field": "occupation",
+    "op": "eq",
+    "value": "student"
+   },
+   {
+    "label": "You belong to a Scheduled Caste",
+    "field": "category",
+    "op": "eq",
+    "value": "sc"
+   },
+   {
+    "label": "Studying after class 10",
+    "field": "education_level",
+    "op": "in",
+    "value": [
+     "class_11_12",
+     "diploma",
+     "undergraduate",
+     "postgraduate"
+    ]
+   },
+   {
+    "label": "Family income up to Rs 2,50,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 250000
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "caste_certificate",
+   "income_certificate",
+   "marksheet",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Register on the National Scholarship Portal or your state scholarship portal.",
+   "Fill the application and upload documents.",
+   "Get your institution to verify it before the deadline."
+  ],
+  "source_url": "https://scholarships.gov.in",
+  "notes": "Many states process this through their own portal."
+ },
+ {
+  "slug": "post-matric-st",
+  "name": "Post Matric Scholarship for ST Students",
+  "ministry": "Ministry of Tribal Affairs",
+  "category": "Students",
+  "description": "Scholarship for Scheduled Tribe students studying after class 10.",
+  "benefits": "Course fees and a maintenance allowance.",
+  "rules": [
+   {
+    "label": "You are a student",
+    "field": "occupation",
+    "op": "eq",
+    "value": "student"
+   },
+   {
+    "label": "You belong to a Scheduled Tribe",
+    "field": "category",
+    "op": "eq",
+    "value": "st"
+   },
+   {
+    "label": "Studying after class 10",
+    "field": "education_level",
+    "op": "in",
+    "value": [
+     "class_11_12",
+     "diploma",
+     "undergraduate",
+     "postgraduate"
+    ]
+   },
+   {
+    "label": "Family income up to Rs 2,50,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 250000
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "caste_certificate",
+   "income_certificate",
+   "marksheet",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Register on the National Scholarship Portal or your state portal.",
+   "Submit the application with documents.",
+   "Get institute verification."
+  ],
+  "source_url": "https://scholarships.gov.in"
+ },
+ {
+  "slug": "nmmss",
+  "name": "National Means-cum-Merit Scholarship",
+  "ministry": "Ministry of Education",
+  "category": "Students",
+  "description": "Scholarship to stop meritorious students of poorer families dropping out after class 8.",
+  "benefits": "Rs 12,000 per year from class 9 to 12.",
+  "rules": [
+   {
+    "label": "You are a student",
+    "field": "occupation",
+    "op": "eq",
+    "value": "student"
+   },
+   {
+    "label": "Studying in class 9 to 12",
+    "field": "education_level",
+    "op": "in",
+    "value": [
+     "class_9_10",
+     "class_11_12"
+    ]
+   },
+   {
+    "label": "Family income up to Rs 3,50,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 350000
+   },
+   {
+    "label": "At least 55% marks (50% for SC/ST)",
+    "any": [
+     {
+      "label": "55% marks",
+      "field": "marks_percent",
+      "op": "gte",
+      "value": 55
+     },
+     {
+      "label": "SC/ST with 50% marks",
+      "field": "category",
+      "op": "in",
+      "value": [
+       "sc",
+       "st"
+      ]
+     }
+    ]
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "income_certificate",
+   "marksheet",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Clear the state level NMMS selection test held in class 8.",
+   "Apply or renew on the National Scholarship Portal."
+  ],
+  "source_url": "https://scholarships.gov.in",
+  "notes": "Selection is through a state exam. New awards start in class 9."
+ },
+ {
+  "slug": "pmay-urban",
+  "name": "PM Awas Yojana - Urban 2.0",
+  "ministry": "Ministry of Housing and Urban Affairs",
+  "category": "Housing",
+  "description": "Assistance to urban families without a permanent house.",
+  "benefits": "Financial assistance or interest subsidy to build or buy a house.",
+  "rules": [
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   },
+   {
+    "label": "Family does not own a pucca house",
+    "field": "owns_pucca_house",
+    "op": "eq",
+    "value": false
+   },
+   {
+    "label": "Household income up to Rs 9,00,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 900000
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "income_certificate",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Apply on the PMAY-Urban portal or at your urban local body.",
+   "Choose the component that fits your income group."
+  ],
+  "source_url": "https://pmaymis.gov.in",
+  "notes": "For urban areas only. Rural families apply under PMAY-Gramin."
+ },
+ {
+  "slug": "pm-jay",
+  "name": "Ayushman Bharat PM-JAY",
+  "ministry": "Ministry of Health and Family Welfare",
+  "category": "Health",
+  "description": "Health insurance for deprived families and all citizens aged 70 and above.",
+  "benefits": "Cashless hospital cover up to Rs 5 lakh per family per year.",
+  "rules": [
+   {
+    "label": "Family is on the beneficiary list, or you are 70 or older",
+    "any": [
+     {
+      "label": "On SECC/beneficiary list",
+      "field": "secc_listed",
+      "op": "eq",
+      "value": true
+     },
+     {
+      "label": "Age 70 or above",
+      "field": "age",
+      "op": "gte",
+      "value": 70
+     }
+    ]
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "ration_card"
+  ],
+  "steps": [
+   "Check your name on the beneficiary portal or at an empanelled hospital.",
+   "Complete e-KYC and download the Ayushman card."
+  ],
+  "source_url": "https://beneficiary.nha.gov.in",
+  "notes": "Some states add more groups."
+ },
+ {
+  "slug": "pm-mudra",
+  "name": "Pradhan Mantri MUDRA Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Business",
+  "description": "Collateral-free loans for small non-farm businesses.",
+  "benefits": "Loans up to Rs 20 lakh in Shishu, Kishore, Tarun and Tarun Plus categories.",
+  "rules": [
+   {
+    "label": "You run or plan a small business",
+    "field": "occupation",
+    "op": "in",
+    "value": [
+     "entrepreneur",
+     "artisan",
+     "street_vendor"
+    ]
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "pan",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Prepare a short business plan.",
+   "Apply at a bank, NBFC or through the Udyamimitra portal."
+  ],
+  "source_url": "https://www.mudra.org.in",
+  "notes": "Applicant must not be a loan defaulter. Tarun Plus is for those who repaid an earlier Tarun loan."
+ },
+ {
+  "slug": "stand-up-india",
+  "name": "Stand-Up India",
+  "ministry": "Ministry of Finance",
+  "category": "Business",
+  "description": "Bank loans for new enterprises of SC, ST and women entrepreneurs.",
+  "benefits": "Loan from Rs 10 lakh to Rs 1 crore.",
+  "rules": [
+   {
+    "label": "You are an entrepreneur",
+    "field": "occupation",
+    "op": "eq",
+    "value": "entrepreneur"
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   },
+   {
+    "label": "You are a woman, or belong to SC/ST",
+    "any": [
+     {
+      "label": "Woman",
+      "field": "gender",
+      "op": "eq",
+      "value": "female"
+     },
+     {
+      "label": "SC or ST",
+      "field": "category",
+      "op": "in",
+      "value": [
+       "sc",
+       "st"
+      ]
+     }
+    ]
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "pan",
+   "caste_certificate",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Register on the Stand-Up Mitra portal or visit a bank branch.",
+   "Submit the project report and KYC."
+  ],
+  "source_url": "https://www.standupmitra.in",
+  "notes": "Only for first-time (greenfield) ventures. Caste certificate is needed only for SC/ST applicants. Check that the scheme period is still open."
+ },
+ {
+  "slug": "pm-vishwakarma",
+  "name": "PM Vishwakarma",
+  "ministry": "Ministry of Micro, Small and Medium Enterprises",
+  "category": "Business",
+  "description": "Support for traditional artisans and craftspeople in listed trades.",
+  "benefits": "Training, toolkit incentive of Rs 15,000 and low-interest loans up to Rs 3 lakh.",
+  "rules": [
+   {
+    "label": "You are an artisan in a listed trade",
+    "field": "occupation",
+    "op": "eq",
+    "value": "artisan"
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   },
+   {
+    "label": "You are not a government employee",
+    "field": "is_govt_employee",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank_passbook",
+   "ration_card"
+  ],
+  "steps": [
+   "Register at a Common Service Centre.",
+   "Gram Panchayat or urban body verification.",
+   "Attend basic skill training."
+  ],
+  "source_url": "https://pmvishwakarma.gov.in",
+  "notes": "One member per family. Recent beneficiaries of some other self-employment loans are excluded."
+ },
+ {
+  "slug": "pm-svanidhi",
+  "name": "PM SVANidhi",
+  "ministry": "Ministry of Housing and Urban Affairs",
+  "category": "Business",
+  "description": "Working capital loans for urban street vendors.",
+  "benefits": "Collateral-free loans in stages with interest subsidy.",
+  "rules": [
+   {
+    "label": "You are a street vendor",
+    "field": "occupation",
+    "op": "eq",
+    "value": "street_vendor"
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Get the vending certificate or recommendation from your urban local body.",
+   "Apply on the PM SVANidhi portal or at a bank."
+  ],
+  "source_url": "https://pmsvanidhi.mohua.gov.in"
+ },
+ {
+  "slug": "sukanya-samriddhi",
+  "name": "Sukanya Samriddhi Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Women and Children",
+  "description": "Small savings account for a girl child, opened by a parent or guardian.",
+  "benefits": "Higher small-savings interest and tax benefits.",
+  "rules": [
+   {
+    "label": "The beneficiary is female",
+    "field": "gender",
+    "op": "eq",
+    "value": "female"
+   },
+   {
+    "label": "Age 10 or below",
+    "field": "age",
+    "op": "lte",
+    "value": 10
+   }
+  ],
+  "documents": [
+   "aadhaar"
+  ],
+  "steps": [
+   "Parent visits a post office or authorised bank with the girl's birth certificate.",
+   "Open the account and deposit at least Rs 250."
+  ],
+  "source_url": "https://www.nsiindia.gov.in",
+  "notes": "Fill the profile with the girl child's details."
+ },
+ {
+  "slug": "pm-ujjwala",
+  "name": "PM Ujjwala Yojana",
+  "ministry": "Ministry of Petroleum and Natural Gas",
+  "category": "Women and Children",
+  "description": "LPG connections for women of poor households.",
+  "benefits": "Deposit-free LPG connection with support for stove and first refill.",
+  "rules": [
+   {
+    "label": "Applicant is a woman",
+    "field": "gender",
+    "op": "eq",
+    "value": "female"
+   },
+   {
+    "label": "Age 18 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 18
+   },
+   {
+    "label": "Household is poor (BPL)",
+    "field": "is_bpl",
+    "op": "eq",
+    "value": true
+   },
+   {
+    "label": "No LPG connection in the household",
+    "field": "has_lpg_connection",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "ration_card",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Apply online or at an LPG distributor.",
+   "Submit KYC and household details."
+  ],
+  "source_url": "https://www.pmuy.gov.in"
+ },
+ {
+  "slug": "pm-jan-dhan",
+  "name": "PM Jan Dhan Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Financial Inclusion",
+  "description": "Basic bank account for people who do not have one.",
+  "benefits": "Zero-balance account, RuPay card with accident cover, overdraft facility.",
+  "rules": [
+   {
+    "label": "You do not have a bank account",
+    "field": "has_bank_account",
+    "op": "eq",
+    "value": false
+   },
+   {
+    "label": "Age 10 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 10
+   }
+  ],
+  "documents": [
+   "aadhaar"
+  ],
+  "steps": [
+   "Visit any bank branch or business correspondent.",
+   "Fill the form with KYC."
+  ],
+  "source_url": "https://pmjdy.gov.in"
+ },
+ {
+  "slug": "atal-pension",
+  "name": "Atal Pension Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Pension and Insurance",
+  "description": "Contributory pension mainly for unorganised sector workers.",
+  "benefits": "Fixed pension of Rs 1,000 to Rs 5,000 per month after age 60.",
+  "rules": [
+   {
+    "label": "Age between 18 and 40",
+    "field": "age",
+    "op": "between",
+    "value": [
+     18,
+     40
+    ]
+   },
+   {
+    "label": "You have a bank account",
+    "field": "has_bank_account",
+    "op": "eq",
+    "value": true
+   },
+   {
+    "label": "You are not an income tax payer",
+    "field": "is_income_tax_payer",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Ask your bank or post office for the APY form.",
+   "Choose the pension amount and enable auto-debit."
+  ],
+  "source_url": "https://www.npstrust.org.in"
+ },
+ {
+  "slug": "pmjjby",
+  "name": "PM Jeevan Jyoti Bima Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Pension and Insurance",
+  "description": "One-year renewable life insurance.",
+  "benefits": "Rs 2 lakh life cover for a premium of Rs 436 per year.",
+  "rules": [
+   {
+    "label": "Age between 18 and 50",
+    "field": "age",
+    "op": "between",
+    "value": [
+     18,
+     50
+    ]
+   },
+   {
+    "label": "You have a bank account",
+    "field": "has_bank_account",
+    "op": "eq",
+    "value": true
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Give consent for auto-debit at your bank or post office."
+  ],
+  "source_url": "https://jansuraksha.gov.in"
+ },
+ {
+  "slug": "pmsby",
+  "name": "PM Suraksha Bima Yojana",
+  "ministry": "Ministry of Finance",
+  "category": "Pension and Insurance",
+  "description": "One-year renewable accident insurance.",
+  "benefits": "Rs 2 lakh accident cover for a premium of Rs 20 per year.",
+  "rules": [
+   {
+    "label": "Age between 18 and 70",
+    "field": "age",
+    "op": "between",
+    "value": [
+     18,
+     70
+    ]
+   },
+   {
+    "label": "You have a bank account",
+    "field": "has_bank_account",
+    "op": "eq",
+    "value": true
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Enrol through your bank, post office or net banking."
+  ],
+  "source_url": "https://jansuraksha.gov.in"
+ },
+ {
+  "slug": "ignoaps",
+  "name": "Indira Gandhi National Old Age Pension",
+  "ministry": "Ministry of Rural Development",
+  "category": "Pension and Insurance",
+  "description": "Monthly pension for elderly people of below-poverty-line households.",
+  "benefits": "Central share of Rs 200 per month (Rs 500 from age 80), plus a state top-up.",
+  "rules": [
+   {
+    "label": "Age 60 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 60
+   },
+   {
+    "label": "Household is below poverty line",
+    "field": "is_bpl",
+    "op": "eq",
+    "value": true
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "ration_card",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Apply at the Gram Panchayat, block office or municipal office."
+  ],
+  "source_url": "https://nsap.nic.in",
+  "notes": "Total amount differs by state."
+ },
+ {
+  "slug": "tn-pudhumai-penn",
+  "name": "Pudhumai Penn Scheme",
+  "ministry": "Government of Tamil Nadu",
+  "category": "Students",
+  "description": "Monthly assistance for girl students from government schools who go on to higher education.",
+  "benefits": "Rs 1,000 per month during higher education.",
+  "rules": [
+   {
+    "label": "For girl students",
+    "field": "gender",
+    "op": "eq",
+    "value": "female"
+   },
+   {
+    "label": "You are a student",
+    "field": "occupation",
+    "op": "eq",
+    "value": "student"
+   },
+   {
+    "label": "Studying after school",
+    "field": "education_level",
+    "op": "in",
+    "value": [
+     "diploma",
+     "undergraduate",
+     "postgraduate"
+    ]
+   },
+   {
+    "label": "Studied classes 6 to 12 in a government school",
+    "field": "studied_govt_school",
+    "op": "eq",
+    "value": true
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "marksheet",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Apply through your college on the official portal.",
+   "The college verifies your school and enrolment."
+  ],
+  "source_url": "https://penkalvi.tn.gov.in",
+  "notes": "Some government-aided school students also qualify. Confirm on the official portal.",
+  "level": "state",
+  "state": "Tamil Nadu"
+ },
+ {
+  "slug": "tn-tamil-pudhalvan",
+  "name": "Tamil Pudhalvan Scheme",
+  "ministry": "Government of Tamil Nadu",
+  "category": "Students",
+  "description": "Monthly assistance for boy students from government schools who go on to higher education.",
+  "benefits": "Rs 1,000 per month during higher education.",
+  "rules": [
+   {
+    "label": "For boy students",
+    "field": "gender",
+    "op": "eq",
+    "value": "male"
+   },
+   {
+    "label": "You are a student",
+    "field": "occupation",
+    "op": "eq",
+    "value": "student"
+   },
+   {
+    "label": "Studying after school",
+    "field": "education_level",
+    "op": "in",
+    "value": [
+     "diploma",
+     "undergraduate",
+     "postgraduate"
+    ]
+   },
+   {
+    "label": "Studied classes 6 to 12 in a government school",
+    "field": "studied_govt_school",
+    "op": "eq",
+    "value": true
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "marksheet",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Apply through your college on the official portal.",
+   "The college verifies your school and enrolment."
+  ],
+  "source_url": "https://umis.tn.gov.in",
+  "notes": "Some government-aided school students also qualify. Confirm on the official portal.",
+  "level": "state",
+  "state": "Tamil Nadu"
+ },
+ {
+  "slug": "tn-cmchis",
+  "name": "Chief Minister's Comprehensive Health Insurance Scheme",
+  "ministry": "Government of Tamil Nadu",
+  "category": "Health",
+  "description": "Cashless hospital insurance for low-income families in Tamil Nadu.",
+  "benefits": "Cashless treatment cover, commonly stated as Rs 5 lakh per family per year.",
+  "rules": [
+   {
+    "label": "Family income up to Rs 1,20,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 120000
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "ration_card",
+   "income_certificate"
+  ],
+  "steps": [
+   "Get an income certificate from the VAO.",
+   "Visit the district enrolment centre with your ration card."
+  ],
+  "source_url": "https://www.cmchistn.com",
+  "notes": "A higher cover was announced in August 2026 and is unconfirmed. Some groups are exempt from the income limit.",
+  "level": "state",
+  "state": "Tamil Nadu"
+ },
+ {
+  "slug": "tn-magalir-thogai",
+  "name": "Magalir Urimai Thogai (women's monthly entitlement)",
+  "ministry": "Government of Tamil Nadu",
+  "category": "Women and Children",
+  "description": "Monthly assistance to women heads of eligible families.",
+  "benefits": "Rs 1,000 per month.",
+  "rules": [
+   {
+    "label": "Applicant is a woman",
+    "field": "gender",
+    "op": "eq",
+    "value": "female"
+   },
+   {
+    "label": "Age 21 or above",
+    "field": "age",
+    "op": "gte",
+    "value": 21
+   },
+   {
+    "label": "Family income up to Rs 2,50,000 per year",
+    "field": "annual_income",
+    "op": "lte",
+    "value": 250000
+   },
+   {
+    "label": "Not a government employee",
+    "field": "is_govt_employee",
+    "op": "eq",
+    "value": false
+   },
+   {
+    "label": "Not an income tax payer",
+    "field": "is_income_tax_payer",
+    "op": "eq",
+    "value": false
+   }
+  ],
+  "documents": [
+   "aadhaar",
+   "ration_card",
+   "bank_passbook"
+  ],
+  "steps": [
+   "Check the official portal for the current application window."
+  ],
+  "source_url": "https://kmut.tn.gov.in",
+  "notes": "Reported as renamed Madhippumigu Magalir Thittam in 2026. Land, electricity use and family conditions also apply.",
+  "level": "state",
+  "state": "Tamil Nadu"
+ }
+]
