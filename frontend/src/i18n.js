@@ -3,6 +3,7 @@ let language = "English";
 export const setUiLanguage = (value) => (language = value);
 
 const ta = {
+  "Home": "முகப்பு",
   "AI assistant": "AI உதவியாளர்",
   "My schemes": "என் திட்டங்கள்",
   "My details": "என் விவரங்கள்",

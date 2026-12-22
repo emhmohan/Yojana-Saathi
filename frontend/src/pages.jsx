@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, session } from "./api";
 import { t } from "./i18n";
 import { AdminInsights } from "./more";
-import { AdminFeedback, FeedbackButtons } from "./extras";
+import { Accuracy, AdminFeedback, FeedbackButtons } from "./extras";
 import { canListen, canSpeak, listen, speak } from "./voice";
 
 const YESNO = [["", "Not answered"], ["true", "Yes"], ["false", "No"]];
@@ -405,6 +405,8 @@ export function Eligibility({ language, goProfile }) {
         ))}
       </div>
 
+      <p><a href="#/report">Download my eligibility report</a></p>
+
       <section className="panel assist">
         <h2>{t("Your action plan")}</h2>
         <p>Which schemes to apply for first, and which papers to collect.</p>
@@ -570,6 +572,7 @@ export function Admin() {
       <PageHead title="Manage schemes">Add, check and archive schemes.</PageHead>
       <AdminInsights version={version} />
       <AdminFeedback />
+      <Accuracy />
       <form className="panel assist" onSubmit={draft}>
         <h2>Add a scheme with AI</h2>
         <p>Paste the text from the official page. Gemini writes the eligibility rules for you to check.</p>

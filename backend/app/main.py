@@ -18,7 +18,7 @@ from .auth import admin_user, current_user, hash_password, make_token, verify_pa
 from .db import get_db
 from .models import ChatIn, ConfirmIn, DraftIn, LanguageIn, Login, Profile, Register, Scheme, TextIn
 from .security import audit, looks_like_document, now_iso, rate_limit
-from .services import agent, application, assistant, eligibility, extract, gemini, ocr, rag
+from .services import agent, application, assistant, evaluation, eligibility, extract, gemini, ocr, rag
 
 log = logging.getLogger("scheme-app")
 ACTIVE = {"active": {"$ne": False}}
@@ -32,9 +32,13 @@ def seed():
         config.JWT_SECRET = db.settings.find_one({"_id": "jwt"})["value"]
     db.users.create_index("email", unique=True)
     db.schemes.create_index("slug", unique=True)
-    # Adds schemes new to the seed file; admin edits and archived schemes are left alone.
+    # Seed corrections reach existing databases; schemes an admin has touched are left alone.
     for s in json.loads(SEED_FILE.read_text(encoding="utf-8")):
-        db.schemes.update_one({"slug": s["slug"]}, {"$setOnInsert": Scheme(**s).model_dump()}, upsert=True)
+        data = Scheme(**s).model_dump()
+        if not db.schemes.find_one({"slug": s["slug"]}):
+            db.schemes.update_one({"slug": s["slug"]}, {"$setOnInsert": data}, upsert=True)
+        elif not db.audit_logs.find_one({"target": s["slug"]}):
+            db.schemes.update_one({"slug": s["slug"], "last_verified": None}, {"$set": data})
     db.documents.create_index([("user_id", 1)])
     db.rate_limits.create_index("at", expireAfterSeconds=3600)
     db.eligibility_results.create_index([("user_id", 1), ("at", -1)])
@@ -344,6 +348,11 @@ def stats(user=Depends(admin_user)):
         "top_matched": matched.most_common(6),
         "categories": categories.most_common(),
     }
+
+
+@app.post("/api/admin/accuracy", dependencies=[Depends(rate_limit(3))])
+def accuracy(user=Depends(admin_user)):
+    return evaluation.run()
 
 
 @app.get("/api/admin/audit-logs")

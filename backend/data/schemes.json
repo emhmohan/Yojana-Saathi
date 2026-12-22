@@ -43,7 +43,7 @@
    "Complete e-KYC and wait for state verification."
   ],
   "source_url": "https://pmkisan.gov.in",
-  "notes": "Other exclusions apply, for example some pensioners and registered professionals."
+  "notes": "Also excluded: pensioners receiving Rs 10,000 or more a month (except Class IV, Group D and multi-tasking staff) and registered professionals such as doctors, engineers and lawyers."
  },
  {
   "slug": "pm-kisan-maandhan",
@@ -95,7 +95,7 @@
    "Set up auto-debit of the monthly contribution."
   ],
   "source_url": "https://maandhan.in",
-  "notes": "Members of NPS, ESIC or EPFO are excluded."
+  "notes": "Members of NPS, ESIC or EPFO are excluded. Your name must be in the land records as on 1 August 2019. Monthly contribution is about Rs 55 to Rs 200."
  },
  {
   "slug": "kisan-credit-card",
@@ -297,7 +297,7 @@
    "Apply or renew on the National Scholarship Portal."
   ],
   "source_url": "https://scholarships.gov.in",
-  "notes": "Selection is through a state exam. New awards start in class 9."
+  "notes": "Only for students of government, government-aided and local body schools. Selection is through a state exam held in class 8."
  },
  {
   "slug": "pmay-urban",
@@ -336,7 +336,7 @@
    "Choose the component that fits your income group."
   ],
   "source_url": "https://pmaymis.gov.in",
-  "notes": "For urban areas only. Rural families apply under PMAY-Gramin."
+  "notes": "For urban areas only. Families allotted a house under a government housing scheme in the last 20 years cannot apply."
  },
  {
   "slug": "pm-jay",
@@ -464,7 +464,7 @@
    "Submit the project report and KYC."
   ],
   "source_url": "https://www.standupmitra.in",
-  "notes": "Only for first-time (greenfield) ventures. Caste certificate is needed only for SC/ST applicants. Check that the scheme period is still open."
+  "notes": "Only for first-time (greenfield) ventures. Reported extended to 31 March 2031 in November 2026; loan terms may change. Caste certificate is needed only for SC/ST applicants."
  },
  {
   "slug": "pm-vishwakarma",
@@ -512,7 +512,7 @@
   "ministry": "Ministry of Housing and Urban Affairs",
   "category": "Business",
   "description": "Working capital loans for urban street vendors.",
-  "benefits": "Collateral-free loans in stages with interest subsidy.",
+  "benefits": "Collateral-free loans in three stages of up to Rs 15,000, Rs 25,000 and Rs 50,000, with interest subsidy.",
   "rules": [
    {
     "label": "You are a street vendor",
@@ -535,7 +535,8 @@
    "Get the vending certificate or recommendation from your urban local body.",
    "Apply on the PM SVANidhi portal or at a bank."
   ],
-  "source_url": "https://pmsvanidhi.mohua.gov.in"
+  "source_url": "https://pmsvanidhi.mohua.gov.in",
+  "notes": "Lending period extended to 31 March 2030."
  },
  {
   "slug": "sukanya-samriddhi",

@@ -6,8 +6,8 @@ import re
 from datetime import date
 
 KEYWORDS = {
-    "income_certificate": ["income certificate", "annual income", "annual family income"],
-    "caste_certificate": ["caste certificate", "community certificate", "scheduled caste", "scheduled tribe", "backward class"],
+    "income_certificate": ["income certificate", "annual income", "annual family income", "வருமான"],
+    "caste_certificate": ["caste certificate", "community certificate", "scheduled caste", "scheduled tribe", "backward class", "சாதி"],
     "marksheet": ["marksheet", "mark sheet", "statement of marks", "percentage", "marks obtained"],
     "pan": ["permanent account number", "income tax department"],
     "bank_passbook": ["passbook", "ifsc", "account no", "savings account"],
@@ -58,6 +58,11 @@ def extract_fields(text, doc_type=None):
     m = re.search(r"(?:annual|family|total)[^\n]{0,40}?income[^\d\n]{0,40}?(?:rs\.?|inr|₹)?\s*([\d,]{4,})", low)
     if m:
         fields["annual_income"] = int(m.group(1).replace(",", ""))
+
+    if "annual_income" not in fields:  # Tamil certificates
+        m = re.search(r"வருமானம்[^\d\n]{0,40}?([\d,]{4,})", text)
+        if m:
+            fields["annual_income"] = int(m.group(1).replace(",", ""))
 
     m = re.search(r"(?:dob|date of birth)\D{0,10}(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{4})", low)
     if m:

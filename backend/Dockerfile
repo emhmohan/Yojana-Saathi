@@ -3,6 +3,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr t
 WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
+# Tamil OCR, kept after pip so adding it does not reinstall the Python packages.
+RUN apt-get update && apt-get install -y --no-install-recommends tesseract-ocr-tam && rm -rf /var/lib/apt/lists/*
 COPY . .
 # Vercel sets PORT; docker compose uses 8000.
 CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]

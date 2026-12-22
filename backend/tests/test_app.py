@@ -229,3 +229,17 @@ def test_family_saved_feedback_and_next_steps(client):
     admin = login(client, "admin@example.com", "test-admin-pass")
     data = client.get("/api/admin/feedback", headers=admin).json()
     assert data["not_helpful"] == 1 and "1234 5678" not in data["recent"][0]["comment"]
+
+
+def test_accuracy_report_and_tamil_text(client):
+    user = login(client, "k@example.com", "test-password", register=True)
+    assert client.post("/api/admin/accuracy", headers=user).status_code == 403
+    admin = login(client, "admin@example.com", "test-admin-pass")
+    report = client.post("/api/admin/accuracy", headers=admin).json()
+    for section in report["sections"]:
+        print(section["name"], section["passed"], section["total"], section["failures"])
+    rules = report["sections"][0]
+    assert rules["passed"] == rules["total"], rules["failures"]
+    text = "வருமானச் சான்றிதழ்\nஆண்டு வருமானம் ரூ. 1,20,000"
+    assert extract.classify(text) == "income_certificate"
+    assert extract.extract_fields(text)["annual_income"] == 120000

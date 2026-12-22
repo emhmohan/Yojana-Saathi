@@ -180,3 +180,66 @@ export function AdminFeedback() {
     </details>
   );
 }
+
+export function Report({ user }) {
+  const [results, , error] = useLoad("/eligibility");
+  if (error) return <p className="error" role="alert">{error}</p>;
+  if (!results) return <p className="muted">Preparing your report…</p>;
+  const groups = [["eligible", "Schemes you are eligible for"], ["potentially_eligible", "Schemes you may be eligible for"]];
+  return (
+    <div className="report">
+      <button className="link no-print" onClick={() => history.back()}>Back</button>
+      <PageHead title="Eligibility report">
+        {user.profile.full_name || user.email}, {new Date().toLocaleDateString("en-IN", { dateStyle: "long" })}. A preliminary check, not an official approval.
+      </PageHead>
+      <button className="primary no-print" onClick={() => print()}>Download as PDF</button>
+      <p className="muted no-print">In the print window, choose "Save as PDF".</p>
+      {groups.map(([status, title]) => {
+        const rows = results.filter((r) => r.status === status);
+        return (
+          <section key={status}>
+            <h2>{title} ({rows.length})</h2>
+            {rows.map((r) => (
+              <article className="panel" key={r.slug}>
+                <h2>{r.name}</h2>
+                <p>{r.benefits}</p>
+                <p><b>You meet:</b> {r.passed.join(", ") || "nothing confirmed yet"}</p>
+                {r.unknown.length > 0 && <p><b>To confirm:</b> {r.unknown.join(", ")}</p>}
+                <p><b>Documents still needed:</b> {r.documents.filter((d) => d.status === "missing" || d.status === "expired").map((d) => d.label).join(", ") || "none"}</p>
+                <p><b>Apply at:</b> {r.source_url}</p>
+              </article>
+            ))}
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+
+export function Accuracy() {
+  const [report, setReport] = useState(null);
+  const [busy, error, run] = useAction();
+  return (
+    <div className="panel">
+      <h2>Accuracy test</h2>
+      <p>Runs labelled sample profiles, generated documents and search queries through the system.</p>
+      <button className="primary" disabled={busy} onClick={() => run(async () => setReport(await api("/admin/accuracy", { method: "POST" })))}>
+        {busy ? "Testing…" : "Run accuracy test"}
+      </button>
+      {error && <p className="error" role="alert">{error}</p>}
+      {report && (
+        <>
+          <table className="compare">
+            <tbody>
+              {report.sections.map((s) => (
+                <tr key={s.name}><th>{s.name}</th><td>{s.passed} of {s.total}</td><td>{Math.round((100 * s.passed) / s.total)}%</td></tr>
+              ))}
+            </tbody>
+          </table>
+          {report.sections.flatMap((s) => s.failures).map((f) => <p className="hint" key={f}>{f}</p>)}
+          <p className="muted">Search mode: {report.search_mode === "gemini" ? "Gemini vectors" : "keyword"}. Documents are clean generated images, so real photos will score lower.</p>
+        </>
+      )}
+    </div>
+  );
+}

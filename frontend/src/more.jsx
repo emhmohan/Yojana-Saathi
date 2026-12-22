@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, session } from "./api";
 import { t } from "./i18n";
+import { Icon } from "./icons";
 import { PageHead, Scheme, useAction, useLoad } from "./pages";
 
 export function Landing({ onStart }) {
@@ -30,6 +31,22 @@ export function Landing({ onStart }) {
         </div>
       </header>
       <main>
+        <dl className="numbers">
+          {[[schemes?.length || "–", "government schemes"], [categories.length || "–", "categories"], ["3", "languages for AI answers"], ["Free", "to use"]].map(([v, k]) => <div key={k}><dt>{v}</dt><dd>{k}</dd></div>)}
+        </dl>
+        <section>
+          <h2>Everything in one place</h2>
+          <div className="features">
+            {[
+              ["assistant", "AI assistant", "Ask in your own words. It checks schemes and drafts letters."],
+              ["scan", "Certificate reading", "Upload a photo and confirm the details it reads."],
+              ["schemes", "Clear results", "See every condition you meet or miss, and why."],
+              ["documents", "Application helper", "Your details, files and letter ready for the portal."],
+              ["family", "Family profiles", "Check schemes for parents and children too."],
+              ["voice", "Voice and Tamil", "Speak your question and listen to the answer."],
+            ].map(([icon, title, text]) => <article key={title}><i><Icon name={icon} size={24} /></i><h3>{title}</h3><p>{text}</p></article>)}
+          </div>
+        </section>
         <section>
           <h2>How it works</h2>
           <ol className="how">

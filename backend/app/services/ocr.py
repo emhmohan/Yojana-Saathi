@@ -4,6 +4,7 @@ import pytesseract
 from PIL import Image, ImageOps
 
 MAX_PDF_PAGES = 3
+LANGUAGES = "eng+tam"  # certificates in Tamil Nadu are often bilingual
 
 
 def _ocr_image(image, scores):
@@ -11,9 +12,9 @@ def _ocr_image(image, scores):
     if image.width < 1500:  # Tesseract is much more accurate on larger text
         scale = 1500 / image.width
         image = image.resize((1500, int(image.height * scale)))
-    words = pytesseract.image_to_data(image, output_type=pytesseract.Output.DICT)
+    words = pytesseract.image_to_data(image, lang=LANGUAGES, output_type=pytesseract.Output.DICT)
     scores += [float(c) for c, w in zip(words["conf"], words["text"]) if w.strip() and float(c) >= 0]
-    return pytesseract.image_to_string(image)
+    return pytesseract.image_to_string(image, lang=LANGUAGES)
 
 
 def read_text(data: bytes, is_pdf: bool):
