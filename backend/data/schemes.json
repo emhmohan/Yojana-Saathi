@@ -103,7 +103,7 @@
   "ministry": "Ministry of Agriculture and Farmers Welfare",
   "category": "Farmers",
   "description": "Short-term credit for cultivation and allied activities.",
-  "benefits": "Crop loans at concessional interest, with extra relief for timely repayment.",
+  "benefits": "Short-term crop loans up to Rs 3 lakh at 7% interest, reduced to 4% for timely repayment. No collateral up to Rs 2 lakh.",
   "rules": [
    {
     "label": "You are a farmer",
@@ -129,7 +129,7 @@
    "Submit the KCC form with land and crop details."
   ],
   "source_url": "https://www.myscheme.gov.in/schemes/kcc",
-  "notes": "Loan limit depends on crop and land. Tenant farmers and sharecroppers can also qualify."
+  "notes": "Tenant farmers, sharecroppers and farmer groups can also qualify. Banks set their own age rules. Interest benefits can change by government notification."
  },
  {
   "slug": "post-matric-sc",
@@ -410,7 +410,7 @@
    "Apply at a bank, NBFC or through the Udyamimitra portal."
   ],
   "source_url": "https://www.mudra.org.in",
-  "notes": "Applicant must not be a loan defaulter. Tarun Plus is for those who repaid an earlier Tarun loan."
+  "notes": "Applicant must not be a loan defaulter. Tarun Plus (above Rs 10 lakh, up to Rs 20 lakh) is for those who repaid an earlier Tarun loan."
  },
  {
   "slug": "stand-up-india",
@@ -472,7 +472,7 @@
   "ministry": "Ministry of Micro, Small and Medium Enterprises",
   "category": "Business",
   "description": "Support for traditional artisans and craftspeople in listed trades.",
-  "benefits": "Training, toolkit incentive of Rs 15,000 and low-interest loans up to Rs 3 lakh.",
+  "benefits": "Training, toolkit e-voucher up to Rs 15,000, and loans up to Rs 3 lakh (Rs 1 lakh then Rs 2 lakh) at 5% interest.",
   "rules": [
    {
     "label": "You are an artisan in a listed trade",
@@ -504,7 +504,7 @@
    "Attend basic skill training."
   ],
   "source_url": "https://pmvishwakarma.gov.in",
-  "notes": "One member per family. Recent beneficiaries of some other self-employment loans are excluded."
+  "notes": "One member per family. No loan under similar self-employment schemes (such as PMEGP, PM SVANidhi or MUDRA) in the past 5 years."
  },
  {
   "slug": "pm-svanidhi",
@@ -827,8 +827,8 @@
    "Apply through your college on the official portal.",
    "The college verifies your school and enrolment."
   ],
-  "source_url": "https://penkalvi.tn.gov.in",
-  "notes": "Some government-aided school students also qualify. Confirm on the official portal.",
+  "source_url": "https://www.pudhumaipenn.tn.gov.in",
+  "notes": "Students of government schools, or government-aided Tamil-medium schools, for classes 6 to 12. No income or community limit.",
   "level": "state",
   "state": "Tamil Nadu"
  },
@@ -878,8 +878,8 @@
    "Apply through your college on the official portal.",
    "The college verifies your school and enrolment."
   ],
-  "source_url": "https://umis.tn.gov.in",
-  "notes": "Some government-aided school students also qualify. Confirm on the official portal.",
+  "source_url": "https://www.tnsocialwelfare.tn.gov.in/en/specilisationswoman-welfare/tamil-pudhalvan",
+  "notes": "Students of government schools, or government-aided Tamil-medium schools, for classes 6 to 12. No income or community limit.",
   "level": "state",
   "state": "Tamil Nadu"
  },
@@ -907,7 +907,7 @@
    "Get an income certificate from the VAO.",
    "Visit the district enrolment centre with your ration card."
   ],
-  "source_url": "https://www.cmchistn.com",
+  "source_url": "https://www.cmchistn.com/eligibility",
   "notes": "A higher cover was announced in August 2026 and is unconfirmed. Some groups are exempt from the income limit.",
   "level": "state",
   "state": "Tamil Nadu"
